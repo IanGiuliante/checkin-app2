@@ -1,0 +1,909 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+}
+
+/* Evita selección accidental en pantalla táctil del kiosco */
+.kiosk-touch {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Crossfade suave entre sucursales */
+@keyframes kioskCrossfadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kioskCrossfadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+.kiosk-crossfade-in {
+  animation: kioskCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kiosk-crossfade-out {
+  animation: kioskCrossfadeOut 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stage the Focus: desenfoque cinematográfico del fondo + foco en el modal */
+.kiosk-stage-bg {
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
+  will-change: transform, filter;
+}
+
+.kiosk-stage-bg-blurred {
+  transform: scale(0.955);
+  filter: blur(16px) brightness(0.36) saturate(0.65);
+  pointer-events: none;
+}
+
+@keyframes kioskStageBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kioskStageSpotlightIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.kiosk-stage-backdrop {
+  animation: kioskStageBackdropIn 260ms ease-out both;
+}
+
+.kiosk-stage-spotlight {
+  animation: kioskStageSpotlightIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Menús desplegables suaves */
+@keyframes kioskPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kiosk-popover-in {
+  animation: kioskPopoverIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animación fluida de burbujas con magnification */
+.kiosk-bubble {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+  will-change: transform;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================
+   Panel Administrador — Glassmorphism Cristal (backdrop 30px),
+   Origin-Aware Menu, Tab Pill Glide y Alerta Pulsante
+   ============================================================ */
+
+/* Tarjetas efecto cristal con backdrop-filter 30px */
+.admin-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(148, 163, 184, 0.035) 48%,
+    rgba(15, 23, 42, 0.42) 100%
+  );
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.07),
+    0 20px 44px -14px rgba(2, 6, 23, 0.78);
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-glass-card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.1),
+    0 24px 50px -14px rgba(2, 6, 23, 0.84),
+    0 0 24px -10px rgba(56, 189, 248, 0.2);
+}
+
+.admin-glass-card-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(251, 191, 36, 0.16) 0%,
+    rgba(245, 158, 11, 0.06) 52%,
+    rgba(15, 23, 42, 0.46) 100%
+  );
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(254, 243, 199, 0.32),
+    inset 1px 0 0 0 rgba(251, 191, 36, 0.14),
+    0 20px 44px -14px rgba(2, 6, 23, 0.78),
+    0 0 28px -8px rgba(251, 191, 36, 0.22);
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-glass-card-amber:hover {
+  border-color: rgba(251, 191, 36, 0.54);
+  box-shadow:
+    inset 0 1px 0 0 rgba(254, 243, 199, 0.42),
+    0 22px 48px -12px rgba(2, 6, 23, 0.84),
+    0 0 34px -4px rgba(251, 191, 36, 0.34);
+}
+
+.admin-glass-card-emerald {
+  background: linear-gradient(
+    135deg,
+    rgba(52, 211, 153, 0.16) 0%,
+    rgba(16, 185, 129, 0.06) 52%,
+    rgba(15, 23, 42, 0.46) 100%
+  );
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  box-shadow:
+    inset 0 1px 0 0 rgba(209, 250, 229, 0.28),
+    0 20px 44px -14px rgba(2, 6, 23, 0.78),
+    0 0 28px -8px rgba(16, 185, 129, 0.2);
+}
+
+/* Botón con relieve glassmorphism para Origin-Aware Menu */
+.admin-glass-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(15, 23, 42, 0.52) 100%
+  );
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
+    inset 1px 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(2, 6, 23, 0.58),
+    0 8px 20px -4px rgba(2, 6, 23, 0.82),
+    0 2px 8px -2px rgba(56, 189, 248, 0.2);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.admin-glass-btn:hover {
+  border-color: rgba(125, 211, 252, 0.48);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(56, 189, 248, 0.12) 55%,
+    rgba(15, 23, 42, 0.46) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
+    inset 0 -2px 4px rgba(2, 6, 23, 0.48),
+    0 10px 24px -4px rgba(2, 6, 23, 0.85),
+    0 0 18px -2px rgba(56, 189, 248, 0.32);
+}
+
+.admin-glass-btn:active {
+  transform: translateY(1px) scale(0.95);
+  box-shadow:
+    inset 0 2px 5px rgba(2, 6, 23, 0.68),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 2px 8px rgba(2, 6, 23, 0.6);
+}
+
+.admin-glass-btn[aria-expanded='true'] {
+  border-color: rgba(56, 189, 248, 0.62);
+  background: linear-gradient(
+    145deg,
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(15, 23, 42, 0.5) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgba(224, 242, 254, 0.48),
+    inset 0 -2px 4px rgba(2, 6, 23, 0.48),
+    0 12px 28px -4px rgba(2, 6, 23, 0.85),
+    0 0 22px -2px rgba(56, 189, 248, 0.45);
+}
+
+/* Origin-Aware Menu desplegado desde el origen exacto del botón (color sólido opaco + marco sutil 2px) */
+.admin-origin-menu {
+  transform-origin: 22px -12px;
+  background-color: #0b1220;
+  border: 2px solid rgba(125, 211, 252, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 28px 64px -12px rgba(2, 6, 23, 0.96),
+    0 0 32px -10px rgba(56, 189, 248, 0.28);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease,
+    background-color 250ms ease,
+    border-color 250ms ease;
+  will-change: transform, opacity, filter;
+}
+
+.admin-origin-menu[data-open='true'] {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  filter: blur(0px);
+  pointer-events: auto;
+}
+
+.admin-origin-menu[data-open='false'] {
+  opacity: 0;
+  transform: scale(0.22) translate3d(-10px, -16px, 0);
+  filter: blur(10px);
+  pointer-events: none;
+  transition-duration: 180ms;
+}
+
+/* Transición Shared Elements (500ms) al seleccionar una tarjeta del menú */
+.admin-shared-card {
+  background: linear-gradient(
+    145deg,
+    #112038 0%,
+    #0c1628 52%,
+    #080f1e 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 32px 80px -16px rgba(2, 6, 23, 0.95),
+    0 0 44px -8px rgba(56, 189, 248, 0.34);
+  transition:
+    top 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 170ms ease-out;
+  will-change: top, left, width, height, border-radius, opacity;
+}
+
+.admin-shared-stage {
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Tab Pill Glide — píldora deslizante con inercia suave */
+.admin-tab-glider {
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(14, 165, 233, 0.14) 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 20px -4px rgba(56, 189, 248, 0.45);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+  will-change: transform, width, height;
+}
+
+.admin-tab-hover-glider {
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+  will-change: transform, width, height, opacity;
+}
+
+/* Ícono de alerta pulsante de alta visibilidad */
+@keyframes adminAlertPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.55));
+  }
+  28% {
+    transform: scale(1.24);
+    filter: drop-shadow(0 0 14px rgba(251, 191, 36, 1));
+  }
+  46% {
+    transform: scale(0.98);
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+  }
+  64% {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.92));
+  }
+}
+
+@keyframes adminAlertRing {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.85;
+  }
+  75%,
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+.admin-alert-pulse {
+  animation: adminAlertPulse 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, filter;
+}
+
+.admin-alert-ring {
+  animation: adminAlertRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* ============================================================
+   Panel Administrador — Tema Claro (aislado a .admin-shell)
+   Kiosk y SuperAdmin permanecen 100% intactos
+   ============================================================ */
+.admin-shell {
+  transition:
+    background-color 280ms ease,
+    color 240ms ease;
+}
+
+.admin-shell[data-theme='light'] {
+  background-color: #eef3f9;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.admin-shell[data-theme='light'] .admin-header {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(241, 245, 249, 0.86) 55%,
+    rgba(226, 232, 240, 0.78) 100%
+  );
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.08),
+    0 8px 18px -6px rgba(15, 23, 42, 0.18);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-btn:hover {
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 10px 22px -6px rgba(2, 132, 199, 0.24);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-btn[aria-expanded='true'] {
+  border-color: rgba(2, 132, 199, 0.58);
+  background: linear-gradient(
+    145deg,
+    rgba(224, 242, 254, 0.95) 0%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+}
+
+.admin-shell[data-theme='light'] .admin-origin-menu {
+  background-color: #ffffff;
+  border: 2px solid rgba(15, 23, 42, 0.2);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 24px 54px -12px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(14, 165, 233, 0.1);
+}
+
+.admin-shell[data-theme='light'] .quick-date-popover {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+}
+
+.admin-shell[data-theme='light'] .admin-tab-glider {
+  background: linear-gradient(
+    135deg,
+    rgba(14, 165, 233, 0.15) 0%,
+    rgba(56, 189, 248, 0.08) 100%
+  );
+  border: 1px solid rgba(2, 132, 199, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 14px -4px rgba(14, 165, 233, 0.24);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(248, 250, 252, 0.62) 55%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.7),
+    0 16px 38px -14px rgba(15, 23, 42, 0.14);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-card-hover:hover {
+  border-color: rgba(2, 132, 199, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 20px 44px -14px rgba(15, 23, 42, 0.18),
+    0 0 24px -10px rgba(14, 165, 233, 0.22);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-card-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(254, 243, 199, 0.82) 0%,
+    rgba(255, 251, 235, 0.66) 55%,
+    rgba(255, 255, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(217, 119, 6, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 16px 38px -14px rgba(180, 83, 9, 0.16);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-card-amber:hover {
+  border-color: rgba(217, 119, 6, 0.56);
+}
+
+.admin-shell[data-theme='light'] .admin-glass-card-emerald {
+  background: linear-gradient(
+    135deg,
+    rgba(209, 250, 229, 0.78) 0%,
+    rgba(236, 253, 245, 0.64) 55%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 16px 38px -14px rgba(5, 150, 105, 0.16);
+}
+
+.admin-shell[data-theme='light'] .admin-shared-card {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid rgba(2, 132, 199, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 28px 70px -16px rgba(15, 23, 42, 0.28),
+    0 0 36px -8px rgba(14, 165, 233, 0.24);
+}
+
+/* Mapeo de contraste de texto, superficies, tablas, inputs y modales en Tema Claro */
+.admin-shell[data-theme='light'] .text-white {
+  color: #0f172a;
+}
+.admin-shell[data-theme='light'] .text-slate-100,
+.admin-shell[data-theme='light'] .text-slate-200 {
+  color: #1e293b;
+}
+.admin-shell[data-theme='light'] .text-slate-300,
+.admin-shell[data-theme='light'] .text-slate-300\/80 {
+  color: #334155;
+}
+.admin-shell[data-theme='light'] .text-slate-400 {
+  color: #475569;
+}
+.admin-shell[data-theme='light'] .text-slate-500 {
+  color: #64748b;
+}
+.admin-shell[data-theme='light'] .text-sky-100,
+.admin-shell[data-theme='light'] .text-sky-200,
+.admin-shell[data-theme='light'] .text-sky-300,
+.admin-shell[data-theme='light'] .text-sky-300\/90,
+.admin-shell[data-theme='light'] .text-sky-400 {
+  color: #0369a1;
+}
+.admin-shell[data-theme='light'] .text-indigo-100,
+.admin-shell[data-theme='light'] .text-indigo-300,
+.admin-shell[data-theme='light'] .text-indigo-300\/90 {
+  color: #4338ca;
+}
+.admin-shell[data-theme='light'] .text-purple-200,
+.admin-shell[data-theme='light'] .text-purple-300,
+.admin-shell[data-theme='light'] .text-purple-300\/90,
+.admin-shell[data-theme='light'] .text-purple-400 {
+  color: #6d28d9;
+}
+.admin-shell[data-theme='light'] .text-amber-100,
+.admin-shell[data-theme='light'] .text-amber-100\/75,
+.admin-shell[data-theme='light'] .text-amber-200,
+.admin-shell[data-theme='light'] .text-amber-200\/70,
+.admin-shell[data-theme='light'] .text-amber-300,
+.admin-shell[data-theme='light'] .text-amber-400 {
+  color: #b45309;
+}
+.admin-shell[data-theme='light'] .text-emerald-100\/80,
+.admin-shell[data-theme='light'] .text-emerald-200,
+.admin-shell[data-theme='light'] .text-emerald-300,
+.admin-shell[data-theme='light'] .text-emerald-300\/90,
+.admin-shell[data-theme='light'] .text-emerald-400 {
+  color: #047857;
+}
+.admin-shell[data-theme='light'] .text-rose-300,
+.admin-shell[data-theme='light'] .text-rose-400 {
+  color: #be123c;
+}
+
+.admin-shell[data-theme='light'] .bg-slate-950,
+.admin-shell[data-theme='light'] .bg-slate-950\/70,
+.admin-shell[data-theme='light'] .bg-slate-950\/60,
+.admin-shell[data-theme='light'] .bg-slate-950\/45,
+.admin-shell[data-theme='light'] .bg-slate-950\/40,
+.admin-shell[data-theme='light'] .bg-slate-950\/35 {
+  background-color: rgba(241, 245, 249, 0.85);
+}
+
+.admin-shell[data-theme='light'] .bg-slate-900,
+.admin-shell[data-theme='light'] .bg-slate-900\/90 {
+  background-color: #ffffff;
+}
+
+.admin-shell[data-theme='light'] .bg-slate-800,
+.admin-shell[data-theme='light'] .bg-slate-800\/90,
+.admin-shell[data-theme='light'] .bg-slate-800\/80,
+.admin-shell[data-theme='light'] .bg-slate-800\/70 {
+  background-color: #e2e8f0;
+}
+
+.admin-shell[data-theme='light'] .bg-white\/\[0\.05\],
+.admin-shell[data-theme='light'] .bg-white\/\[0\.06\],
+.admin-shell[data-theme='light'] .bg-white\/\[0\.07\] {
+  background-color: rgba(255, 255, 255, 0.82);
+}
+
+.admin-shell[data-theme='light'] .border-slate-800,
+.admin-shell[data-theme='light'] .border-slate-800\/80,
+.admin-shell[data-theme='light'] .border-slate-700,
+.admin-shell[data-theme='light'] .border-slate-700\/80,
+.admin-shell[data-theme='light'] .border-white\/10,
+.admin-shell[data-theme='light'] .border-white\/15 {
+  border-color: rgba(15, 23, 42, 0.13);
+}
+
+.admin-shell[data-theme='light'] .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+.admin-shell[data-theme='light'] .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]),
+.admin-shell[data-theme='light'] .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.admin-shell[data-theme='light'] tbody tr:hover {
+  background-color: rgba(14, 165, 233, 0.06);
+}
+
+.admin-shell[data-theme='light'] input:not([type='checkbox']):not([type='radio']),
+.admin-shell[data-theme='light'] select,
+.admin-shell[data-theme='light'] textarea {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.admin-shell[data-theme='light'] .kiosk-stage-backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.admin-shell[data-theme='light'] .kiosk-stage-spotlight {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.admin-shell[data-theme='light'] .hover\:text-white:hover {
+  color: #0f172a;
+}
+
+.admin-shell[data-theme='light'] .hover\:bg-slate-800:hover,
+.admin-shell[data-theme='light'] .hover\:bg-slate-700:hover,
+.admin-shell[data-theme='light'] .hover\:bg-white\/\[0\.12\]:hover,
+.admin-shell[data-theme='light'] .hover\:bg-white\/\[0\.11\]:hover {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+/* ============================================================
+   Modo Kiosco — Tema Claro (aislado a .kiosk-shell)
+   ============================================================ */
+.kiosk-shell {
+  transition:
+    background-color 280ms ease,
+    color 240ms ease;
+}
+
+.kiosk-shell[data-theme='light'] {
+  background-color: #eef3f9;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.kiosk-shell[data-theme='light'] .kiosk-header {
+  background-color: rgba(255, 255, 255, 0.85);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.kiosk-shell[data-theme='light'] .admin-glass-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(241, 245, 249, 0.86) 55%,
+    rgba(226, 232, 240, 0.78) 100%
+  );
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.08),
+    0 8px 18px -6px rgba(15, 23, 42, 0.18);
+}
+
+.kiosk-shell[data-theme='light'] .admin-glass-btn:hover {
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 10px 22px -6px rgba(2, 132, 199, 0.24);
+}
+
+.kiosk-shell[data-theme='light'] .admin-glass-btn[aria-expanded='true'] {
+  border-color: rgba(2, 132, 199, 0.58);
+  background: linear-gradient(
+    145deg,
+    rgba(224, 242, 254, 0.95) 0%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+}
+
+.kiosk-shell[data-theme='light'] .admin-origin-menu {
+  background-color: #ffffff;
+  border: 2px solid rgba(15, 23, 42, 0.2);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 24px 54px -12px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(14, 165, 233, 0.1);
+}
+
+.kiosk-shell[data-theme='light'] .kiosk-stage-bg-blurred {
+  filter: blur(16px) brightness(0.84) saturate(0.75);
+}
+
+.kiosk-shell[data-theme='light'] .kiosk-stage-backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.kiosk-shell[data-theme='light'] .kiosk-stage-spotlight {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 32px 80px -12px rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.kiosk-shell[data-theme='light'] .text-white {
+  color: #0f172a;
+}
+
+.kiosk-shell[data-theme='light'] .bg-emerald-500,
+.kiosk-shell[data-theme='light'] .bg-emerald-600,
+.kiosk-shell[data-theme='light'] .bg-rose-600,
+.kiosk-shell[data-theme='light'] .bg-amber-600,
+.kiosk-shell[data-theme='light'] .bg-emerald-600 .text-white,
+.kiosk-shell[data-theme='light'] .bg-rose-600 .text-white {
+  color: #ffffff;
+}
+
+.kiosk-shell[data-theme='light'] .text-slate-100,
+.kiosk-shell[data-theme='light'] .text-slate-200 {
+  color: #1e293b;
+}
+
+.kiosk-shell[data-theme='light'] .text-slate-300 {
+  color: #334155;
+}
+
+.kiosk-shell[data-theme='light'] .text-slate-400 {
+  color: #475569;
+}
+
+.kiosk-shell[data-theme='light'] .text-sky-300,
+.kiosk-shell[data-theme='light'] .text-sky-400 {
+  color: #0284c7;
+}
+
+.kiosk-shell[data-theme='light'] .text-emerald-300 {
+  color: #047857;
+}
+
+.kiosk-shell[data-theme='light'] .text-amber-300 {
+  color: #b45309;
+}
+
+.kiosk-shell[data-theme='light'] .text-rose-400 {
+  color: #be123c;
+}
+
+.kiosk-shell[data-theme='light'] .bg-slate-950\/95 {
+  background-color: #ffffff;
+}
+
+.kiosk-shell[data-theme='light'] .bg-slate-900,
+.kiosk-shell[data-theme='light'] .bg-slate-900\/95,
+.kiosk-shell[data-theme='light'] .bg-slate-900\/90,
+.kiosk-shell[data-theme='light'] .bg-slate-900\/70,
+.kiosk-shell[data-theme='light'] .bg-slate-900\/60 {
+  background-color: #ffffff;
+}
+
+.kiosk-shell[data-theme='light'] .bg-slate-800,
+.kiosk-shell[data-theme='light'] .bg-slate-800\/90,
+.kiosk-shell[data-theme='light'] .bg-slate-800\/80,
+.kiosk-shell[data-theme='light'] .bg-slate-800\/70 {
+  background-color: #e2e8f0;
+}
+
+.kiosk-shell[data-theme='light'] .bg-slate-700\/80 {
+  background-color: #cbd5e1;
+}
+
+.kiosk-shell[data-theme='light'] .ring-slate-950 {
+  --tw-ring-color: #ffffff;
+}
+
+.kiosk-shell[data-theme='light'] .border-slate-800,
+.kiosk-shell[data-theme='light'] .border-slate-800\/80,
+.kiosk-shell[data-theme='light'] .border-slate-800\/70,
+.kiosk-shell[data-theme='light'] .border-slate-700,
+.kiosk-shell[data-theme='light'] .border-slate-700\/80,
+.kiosk-shell[data-theme='light'] .border-slate-600 {
+  border-color: rgba(15, 23, 42, 0.15);
+}
+
+.kiosk-shell[data-theme='light'] .hover\:bg-slate-800:hover,
+.kiosk-shell[data-theme='light'] .hover\:bg-slate-700:hover {
+  background-color: #e2e8f0;
+}
+
+.admin-tab-glider-rose {
+  background: linear-gradient(
+    135deg,
+    rgba(244, 63, 94, 0.24) 0%,
+    rgba(225, 29, 72, 0.12) 100%
+  );
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 20px -4px rgba(244, 63, 94, 0.35);
+}
+
+.admin-shell[data-theme='light'] .admin-tab-glider-rose {
+  background: linear-gradient(
+    135deg,
+    rgba(244, 63, 94, 0.14) 0%,
+    rgba(251, 113, 133, 0.08) 100%
+  );
+  border: 1px solid rgba(225, 29, 72, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 14px -4px rgba(244, 63, 94, 0.2);
+}
+
+/* Login: botón extruido con relieve 3D y sombra suave + inputs oscuros sin flash autofill */
+.login-extruded-btn {
+  background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 52%, #0284c7 100%);
+  border: 1px solid rgba(186, 230, 253, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(3, 105, 161, 0.4),
+    0 5px 0 #0369a1,
+    0 14px 28px -6px rgba(2, 6, 23, 0.82),
+    0 10px 26px -4px rgba(14, 165, 233, 0.38);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.login-extruded-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(3, 105, 161, 0.35),
+    0 6px 0 #0369a1,
+    0 18px 34px -6px rgba(2, 6, 23, 0.86),
+    0 14px 32px -4px rgba(56, 189, 248, 0.48);
+}
+
+.login-extruded-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 4px rgba(2, 6, 23, 0.28),
+    0 1px 0 #0369a1,
+    0 5px 14px -4px rgba(2, 6, 23, 0.72),
+    0 4px 12px -4px rgba(14, 165, 233, 0.3);
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #091121 inset;
+  box-shadow: 0 0 0 1000px #091121 inset;
+  -webkit-text-fill-color: #f8fafc;
+  caret-color: #f8fafc;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.kiosk-shell[data-theme='light'] .group:hover .group-hover\:text-white {
+  color: #0284c7;
+}
